@@ -4,3 +4,17 @@
 !.gitignore
 !README.md
 !kobe_red_neuronal.ipynb
+
+# Local demo source and saved inference snapshot.
+!demo/
+!demo/*.html
+!demo/*.css
+!demo/*.mjs
+!demo/export_model.py
+!demo/model.json
+!demo/parity.json
+!demo/export_history.py
+
+# Keep the bulk dataset index and the group report local.
+demo/history.json
+demo/informe-kobe.pdf

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>Kobe Bryant Shot Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="header-line">
+        <h1 id="demo-title">Kobe Bryant <span data-text="titleLine">Shot Lab</span></h1>
+        <div class="language-options" role="group" aria-label="Language" id="language-controls">
+          <button type="button" lang="en" aria-label="English" data-language="en" aria-pressed="true">EN</button>
+          <button type="button" lang="es" aria-label="Español" data-language="es" aria-pressed="false">ES</button>
+        </div>
+      </div>
+      <p data-text="intro">Pick a recorded shot, move it on the court or change the clock.</p>
+    </header>
+    <details class="broadcast">
+      <summary data-text="broadcastOptional">Scoreboard (optional)</summary>
+      <p id="score-note" data-text="scoreNote">Scores and shot clock are optional and do not affect the estimate.</p>
+      <div class="score-strip">
+        <label class="score-team score-lakers">
+          <span aria-hidden="true">LAL</span>
+          <span class="sr-only" data-text="lakersScore">Lakers points</span>
+          <input id="lakers-points" type="number" min="0" max="186" step="1" inputmode="numeric" placeholder="—" aria-describedby="score-note score-feedback">
+        </label>
+        <label class="score-team score-opponent">
+          <span id="score-opponent" aria-hidden="true">—</span>
+          <span class="sr-only" data-text="opponentScore">Opponent points</span>
+          <input id="opponent-points" type="number" min="0" max="186" step="1" inputmode="numeric" placeholder="—" aria-describedby="score-note score-feedback">
+        </label>
+        <div class="score-meta">
+          <span id="board-period">—</span>
+          <a class="score-time" href="#minutes" id="board-time-link">
+            <span class="sr-only" data-text="editGameClock">Edit game clock</span>
+            <span id="board-time">—:—</span>
+          </a>
+          <label class="score-possession">
+            <span data-text="shotClock">Shot clock</span>
+            <input id="possession-seconds" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="—" aria-describedby="score-note score-feedback">
+          </label>
+        </div>
+      </div>
+      <p id="score-feedback" role="status"></p>
+    </details>
+    <section class="workbench" aria-labelledby="demo-title">
+      <section class="court" aria-labelledby="court-title">
+        <div class="readout">
+          <h2 data-text="model">Model estimate</h2>
+          <output aria-live="polite">Loading…</output>
+          <p data-text="chance">Estimated chance Kobe makes this shot</p>
+        </div>
+        <div id="court-map">
+          <div class="location-heading">
+            <h2 id="court-title" data-text="place">Place the shot</h2>
+            <button type="button" id="reset-location" class="quiet-button" data-text="reset" disabled>Reset shot location</button>
+          </div>
+          <div class="backboard-clock">
+            <div class="clock-housing">
+              <span class="sr-only" data-text="gameClock">Game clock</span>
+              <span id="backboard-time">—:—</span>
+              <span class="sr-only" data-text="shotClock">Shot clock</span>
+              <span id="backboard-possession">—</span>
+            </div>
+            <svg viewBox="0 0 112 43" class="clock-backboard" aria-hidden="true">
+              <rect x="2" y="2" width="108" height="35" rx="2"/>
+              <path d="M43 31V17h26v14H43m-5 1h36m-32 1 5 8h18l5-8"/>
+            </svg>
+          </div>
+          <svg id="shot-court" viewBox="0 0 520 355" tabindex="0" role="group" aria-labelledby="court-title" aria-describedby="court-help" aria-disabled="true">
+            <rect class="court-floor" x="10" y="10" width="500" height="337"/>
+            <rect class="court-baseline" x="10" y="4" width="500" height="6" aria-hidden="true"/>
+            <path class="court-key" d="M180 10V200H340V10Z"/>
+            <path class="court-lines" d="M10 10H510V347H10Z M40 10V142A237.5 237.5 0 0 0 480 142V10 M200 200a60 60 0 0 0 120 0"/>
+            <path class="court-key-lines" d="M230 29H290 M220 53a40 40 0 0 0 80 0"/>
+            <circle class="court-rim" cx="260" cy="53" r="8"/>
+            <g class="court-numbers" aria-hidden="true">
+              <text x="64" y="321">8</text>
+              <text x="456" y="321">24</text>
+            </g>
+            <circle id="marker-halo" cx="260" cy="53" r="11" hidden/>
+            <circle id="marker" cx="260" cy="53" r="7" hidden/>
+            <circle id="grab-handle" cx="260" cy="53" r="24" hidden/>
+          </svg>
+          <p class="court-caption" id="court-caption" role="status">Shot location</p>
+          <p id="court-help" class="court-help"></p>
+        </div>
+        <section class="shot-preview" id="shot-preview" aria-labelledby="preview-title" hidden>
+          <div class="preview-heading">
+            <h2 id="preview-title" data-text="shotPreview">Shot animation</h2>
+          </div>
+          <svg viewBox="0 0 292 164" role="img" aria-labelledby="preview-title" aria-describedby="preview-description preview-note">
+            <path class="preview-floor" d="M20 150H274"/>
+            <path class="preview-hoop" d="M261 29v44m-29-13h29m-25 2 4 17h12l6-17"/>
+            <g id="preview-player">
+              <circle cx="-1" cy="-11" r="7"/>
+              <path id="preview-pose"/>
+            </g>
+            <path id="preview-trail"/>
+            <circle id="preview-ball" r="5"/>
+          </svg>
+          <p id="preview-outcome" role="status" hidden></p>
+          <p id="preview-description"></p>
+          <p id="preview-note" data-text="previewNote">Illustration only. The dataset does not record the ball’s path.</p>
+        </section>
+      </section>
+      <form>
+        <noscript>This demo needs JavaScript to run the model in your browser.</noscript>
+        <fieldset id="controls" disabled>
+          <h2 data-text="settings">Shot settings</h2>
+          <details class="preset-picker" id="preset-picker">
+            <summary>
+              <span data-text="start">Starting shot</span>
+              <strong id="active-preset">Loading…</strong>
+            </summary>
+            <fieldset class="playbook">
+              <legend class="sr-only" data-text="start">Starting shot</legend>
+              <div id="presets" class="presets"></div>
+            </fieldset>
+          </details>
+          <div class="context">
+            <strong id="context">Loading saved model…</strong>
+            <details id="opponent-picker" hidden>
+              <summary data-text="changeOpponent">Change opponent</summary>
+              <fieldset>
+                <legend class="sr-only" data-text="changeOpponent">Change opponent</legend>
+                <div id="opponents" class="opponent-options"></div>
+              </fieldset>
+            </details>
+          </div>
+          <fieldset class="game-clock">
+            <legend data-text="clock">Adjust the game clock</legend>
+            <fieldset class="period-picker">
+              <legend data-text="period">Period</legend>
+              <div class="period-options quarters">
+                <label class="period-option"><input type="radio" name="period" value="1" checked><span aria-hidden="true">Q1</span></label>
+                <label class="period-option"><input type="radio" name="period" value="2"><span aria-hidden="true">Q2</span></label>
+                <label class="period-option"><input type="radio" name="period" value="3"><span aria-hidden="true">Q3</span></label>
+                <label class="period-option"><input type="radio" name="period" value="4"><span aria-hidden="true">Q4</span></label>
+              </div>
+              <details id="overtime" class="overtime">
+                <summary><span data-text="overtime">Overtime</span><span id="overtime-current"></span></summary>
+                <div class="period-options">
+                  <label class="period-option"><input type="radio" name="period" value="5"><span aria-hidden="true">OT1</span></label>
+                  <label class="period-option"><input type="radio" name="period" value="6"><span aria-hidden="true">OT2</span></label>
+                  <label class="period-option"><input type="radio" name="period" value="7"><span aria-hidden="true">OT3</span></label>
+                </div>
+              </details>
+            </fieldset>
+            <div class="clock">
+              <div>
+                <label for="minutes" data-text="minutes">Minutes left</label>
+                <input id="minutes" type="number" min="0" max="11" step="1" required>
+              </div>
+              <div>
+                <label for="seconds" data-text="seconds">Seconds left</label>
+                <input id="seconds" type="number" min="0" max="59" step="1" required>
+              </div>
+            </div>
+          </fieldset>
+          <button id="calculate-shot" type="submit" data-text="estimate">Estimate &amp; find shots</button>
+        </fieldset>
+        <p id="error" role="alert"></p>
+      </form>
+    </section>
+    <dialog class="results-dialog" id="shot-results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <h2 id="results-title" data-text="shotResults">Shot results</h2>
+        <form method="dialog">
+          <button type="submit" class="quiet-button" data-text="closeResults" autofocus>Close results</button>
+        </form>
+      </div>
+      <div id="results-replay"></div>
+      <div class="result-prediction">
+        <strong id="result-classification"></strong>
+        <p id="result-probability"></p>
+        <p data-text="resultDisclaimer">The animation follows the model, not the actual shot.</p>
+      </div>
+      <section class="archive" aria-labelledby="archive-title">
+        <h2 id="archive-title" data-text="archive">Kobe’s shot records</h2>
+        <p id="history-status" role="status">Loading shot records…</p>
+        <div id="scorebook" class="scorebook" hidden>
+          <div class="scorebook-head" aria-hidden="true">
+            <span data-text="gameColumn">Game</span>
+            <span data-text="shotColumn">Shot</span>
+            <span data-text="outcomeColumn">Result</span>
+          </div>
+          <ol id="matches" class="matches"></ol>
+        </div>
+        <details>
+          <summary data-text="matching">How matching works</summary>
+          <p data-text="method">An exact match agrees on all 15 model inputs, including location, shot labels, season, opponent, period and clock. If none match, the search favors the same shot action and point value, then compares court position, game clock and game context. It never ranks shots by whether they went in.</p>
+        </details>
+      </section>
+      <details>
+        <summary data-text="locationInputs">Inputs kept from this shot</summary>
+        <dl id="fixed"></dl>
+      </details>
+    </dialog>
+    <details class="report-depth" id="report-depth" lang="es">
+      <summary>
+        <span class="report-title">Qué aprendió el modelo</span>
+        <span class="report-description">Resumen del trabajo práctico: entrenamiento, aciertos y errores.</span>
+      </summary>
+      <div class="report-body">
+        <p>La red combina <strong>141 entradas</strong> —ubicación, tipo de tiro y contexto del partido— en una capa de 64 neuronas. La escala se ajustó solo con los datos de entrenamiento. En la evaluación del trabajo práctico, se eligieron los pesos de la sexta época por su pérdida en validación.</p>
+        <p class="report-scope">Los gráficos muestran resultados de esa evaluación sobre 5.140 tiros de prueba. No son métricas de la versión que corre en el navegador.</p>
+
+        <figure class="report-chart" aria-labelledby="report-accuracy">
+          <figcaption id="report-accuracy">Cuánto mejora frente a decir siempre «no entró»</figcaption>
+            <label class="report-bar reference"><span>Referencia: siempre «no entró»</span><meter min="0" max="100" value="55.39">55,39 %</meter><strong>55,39 %</strong></label>
+            <label class="report-bar"><span>Red neuronal</span><meter min="0" max="100" value="67.61">67,61 %</meter><strong>67,61 %</strong></label>
+          <p>La red clasificó bien un <strong>67,61 %</strong> de los tiros: 12,22 puntos porcentuales por encima de la referencia.</p>
+        </figure>
+
+        <figure class="report-chart" aria-labelledby="report-errors">
+          <figcaption id="report-errors">Dónde se equivocó con el corte del 50 %</figcaption>
+          <div class="report-matrix-wrap">
+            <table class="report-matrix">
+              <thead><tr><th scope="col">Resultado real</th><th scope="col">Predijo que no entraba</th><th scope="col">Predijo que entraba</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">No entró</th><td>2.433</td><td class="report-error">414</td></tr>
+                <tr><th scope="row">Entró</th><td class="report-error">1.251</td><td>1.042</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Detectó el <strong>45,44 %</strong> de los tiros que entraron. Entre sus errores más confiados hubo volcadas bajo el aro: el modelo les dio más de 90 % de probabilidad, pero no entraron. Los datos no cuentan si hubo presión defensiva ni por qué fallaron.</p>
+        </figure>
+
+        <figure class="report-chart" aria-labelledby="report-zones">
+          <figcaption id="report-zones">Acierto real y estimado según la zona</figcaption>
+          <div class="report-zones">
+            <div class="report-zone">
+              <h4>Abajo del aro <small>1.211 tiros</small></h4>
+            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="61.85">61,85 %</meter><strong>61,85 %</strong></label>
+            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="62.04">62,04 %</meter><strong>62,04 %</strong></label>
+            </div>
+            <div class="report-zone">
+              <h4>Media distancia <small>2.086 tiros</small></h4>
+            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="40.08">40,08 %</meter><strong>40,08 %</strong></label>
+            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="39.98">39,98 %</meter><strong>39,98 %</strong></label>
+            </div>
+            <div class="report-zone">
+              <h4>En la pintura, fuera del semicírculo <small>736 tiros</small></h4>
+            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="46.60">46,60 %</meter><strong>46,60 %</strong></label>
+            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="45.08">45,08 %</meter><strong>45,08 %</strong></label>
+            </div>
+            <div class="report-zone">
+              <h4>De tres, fuera de las esquinas <small>969 tiros</small></h4>
+            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="32.82">32,82 %</meter><strong>32,82 %</strong></label>
+            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="34.42">34,42 %</meter><strong>34,42 %</strong></label>
+            </div>
+            <div class="report-zone">
+              <h4>Triple de la esquina izquierda <small>49 tiros</small></h4>
+            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="46.94">46,94 %</meter><strong>46,94 %</strong></label>
+            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="32.10">32,10 %</meter><strong>32,10 %</strong></label>
+            </div>
+          </div>
+          <p>Los promedios coinciden de cerca en las zonas con más tiros. La esquina izquierda solo tiene 49: su diferencia no alcanza para concluir que el modelo se equivoca siempre ahí.</p>
+        </figure>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

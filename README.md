@@ -101,3 +101,100 @@ sección 12.4 entrena las cuatro variantes de la comparación.
 El notebook fija la semilla 42 en NumPy, TensorFlow y Keras, y usa `random_state=42` en la
 división de los datos. Su ejecución completa reproduce todos los valores de este
 documento.
+
+## Demo interactiva local
+
+Desde la raíz del repositorio, ejecutá:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory demo
+```
+
+Abrí [http://127.0.0.1:8000/](http://127.0.0.1:8000/), elegí un tiro registrado y
+presioná **Calcular y buscar tiros**. Vas a ver la animación y, al terminar,
+un modal con la predicción y los tiros reales que coinciden o se parecen.
+La interfaz está disponible en español e inglés. La demo usa los pesos guardados en `demo/model.json`
+y predice en el navegador: no necesita TensorFlow, el CSV ni acceso a internet.
+
+### Qué se conserva del notebook
+
+- Red principal: **141 entradas → Dense(64, ReLU) → Dense(1, sigmoid)**,
+  con los pesos restaurados por early stopping. La salida es la probabilidad estimada
+  de la clase `shot_made_flag = 1`.
+- La ubicación (`loc_x`, `loc_y`, `shot_distance`), el contexto (`period`, `playoffs`,
+  `season`, `opponent`) y las etiquetas del tiro (`action_type`, `combined_shot_type`,
+  `shot_type`, `shot_zone_area`, `shot_zone_basic`, `shot_zone_range`) son entradas reales.
+  La distancia por sí sola no determina las coordenadas ni todas las etiquetas. El
+  formulario conserva esos campos del tiro elegido y muestra qué quedó fijo.
+- Se calcula el tiempo restante en segundos y se marca como final de período si es
+  menor o igual a 120. El snapshot guarda las ocho codificaciones one-hot completas
+  (sin omitir categorías) y el orden de las 141 columnas del notebook. Se aplica el
+  `StandardScaler` ajustado **solo con entrenamiento** a `loc_x`, `loc_y`,
+  `shot_distance`, `tiempo_restante_seg` y `period`. Los indicadores y dummies no se
+  escalan. La red recibe el vector en `float32`.
+
+### Verificación y regeneración
+
+Con Node.js, ejecutá `node --test demo/model.test.mjs`. La prueba compara el vector
+de entrada y la probabilidad con una reejecución del notebook para diez tiros de
+prueba. También compara las probabilidades guardadas en el notebook a cuatro
+decimales. Por ejemplo, el tiro **#3744** da **69,41 %** sin editar el reloj.
+
+El repositorio no tenía un checkpoint original. El snapshot se generó reejecutando
+las celdas originales con el CSV local. Para regenerarlo, usá Python 3.11 o posterior
+en el entorno del notebook con TensorFlow/Keras, pandas, NumPy, scikit-learn y
+matplotlib, y ejecutá `python demo/export_model.py`. El exportador requiere en la
+raíz el CSV original **Kobe Bryant Shot Selection**, sin cambiar el orden de sus
+30.697 filas, con el nombre exacto **`data 2.csv`**. No se necesita ese archivo
+si solo querés usar la demo. La exportación verificada usó TensorFlow
+`2.22.0-rc0`, pandas `2.3.3` y scikit-learn `1.9.1`; otras versiones pueden
+producir pesos distintos.
+
+### Búsqueda de tiros reales
+
+La demo compara los 15 datos de entrada con los **30.697 registros** del dataset.
+Si no hay una coincidencia exacta, muestra hasta tres tiros parecidos: primero
+prioriza el mismo tipo de acción y valor en puntos, y después compara posición,
+reloj y contexto de juego. La ficha muestra la fecha, el partido y el resultado
+registrado; **Outcome unknown** significa que el CSV no trae ese dato.
+
+`demo/history.json` es un índice local y no se versiona. Para generarlo,
+descargá el [dataset original de Kaggle](https://www.kaggle.com/competitions/kobe-bryant-shot-selection),
+guardalo como `data 2.csv` en la raíz y ejecutá `python3 demo/export_history.py`.
+Con el índice generado, la demo no necesita volver a leer el CSV ni entrenar
+el modelo. Sin el índice funciona la predicción para los tiros de partida;
+la cancha no se puede mover y la búsqueda histórica no está disponible.
+
+Ejecutá `node --test demo/*.test.mjs` para verificar la demo. Los casos de
+integración que dependen del índice se omiten si no está generado.
+
+### Idioma y ubicación del tiro
+
+En la parte superior, **EN / ES** cambia el idioma sin tapar la página.
+Para cambiar la ubicación, arrastrá el marcador dorado, tocá otro punto de la
+cancha o enfocalo y usá las flechas. La demo ajusta el marcador a la ubicación
+registrada más cercana para la misma acción de tiro. Si apuntás detrás de la
+línea de triple en una esquina, busca un triple de esa esquina y puede cambiar
+el tipo de tiro si el original no aparece ahí. La distancia, el valor en puntos
+y las zonas se toman del registro. El rival, la temporada, la fase, el
+período y el reloj no cambian al moverlo. **Volver al punto original** mueve el marcador al
+punto del tiro de partida.
+
+### Marcador y jugadas
+
+El marcador muestra el período y el reloj del tiro en la cancha y en formato
+de transmisión. En **Cambiar rival** podés elegir entre los equipos que aparecen
+en el registro para esa temporada y fase. La predicción y la búsqueda histórica
+se recalculan con ese rival.
+
+Los puntos admiten enteros de 0 a 186 por equipo, un tope de la demo basado en
+el [récord de la NBA](https://www.nba.com/news/la-mayor-cantidad-de-puntos-anotados-por-un-equipo-en-un-juego-de-la-nba).
+El reloj de posesión admite de 0 a 24 segundos. Estos campos quedan vacíos al
+cambiar de tiro de partida o rival y no afectan la predicción ni la búsqueda
+histórica: el dataset no los registra.
+
+Al calcular, la vista lateral anima el salto, la suelta y el recorrido
+orientativo del tiro. La pelota entra en la simulación si el modelo estima
+un 50 % de probabilidad de acierto o más, el mismo corte del notebook. El
+resultado simulado no reconstruye el lanzamiento real. Si preferís movimiento
+reducido, se muestra el resultado sin animación.
