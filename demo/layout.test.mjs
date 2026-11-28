@@ -9,13 +9,26 @@ test('keeps the court before configuration and keeps selection controls in the p
   const workbench = html.slice(html.indexOf('class="workbench"'), html.indexOf('id="shot-results"'));
   assert.doesNotMatch(workbench, /<select\b/);
   assert.match(html, /<dialog[^>]+id="shot-results"/);
-  assert.match(html, /id="shot-preview"[^>]+hidden/);
   assert.deepEqual(
     Array.from(html.matchAll(/name="period" value="([1-7])"/g), ([, value]) => Number(value)),
     [1, 2, 3, 4, 5, 6, 7],
   );
   assert.match(html, /<details[^>]*id="preset-picker"/);
   assert.match(html, /id="report-depth"/);
+});
+
+test('keeps the scoreboard clock informational and the replay inside the result', () => {
+  const scoreboard = html.slice(html.indexOf('class="broadcast"'), html.indexOf('class="workbench"'));
+  assert.match(scoreboard, /<span class="score-time">[\s\S]*?id="board-time"/);
+  assert.doesNotMatch(scoreboard, /href="#minutes"/);
+
+  const workbench = html.slice(html.indexOf('class="workbench"'), html.indexOf('<dialog'));
+  assert.match(workbench, /id="estimate-help" data-text="estimateHelp"/);
+  assert.match(workbench, /id="calculate-shot"[^>]+aria-describedby="estimate-help"/);
+  assert.doesNotMatch(workbench, /id="shot-preview"/);
+
+  const results = html.slice(html.indexOf('<dialog'), html.indexOf('</dialog>'));
+  assert.match(results, /id="result-probability"[\s\S]*?id="shot-preview"/);
 });
 
 test('keeps historical results in one responsive scorebook, not separate card columns', () => {

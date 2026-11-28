@@ -115,6 +115,7 @@ button:disabled { opacity: .65; cursor: default; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #error { margin-top: .5rem; color: #892442; }
 #error:empty { margin: 0; }
+#estimate-help { margin-block: .7rem .4rem; color: var(--muted); font-size: .9rem; }
 
 .court { overflow: hidden; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
 .readout {
@@ -316,17 +317,10 @@ button:not(:disabled):active { translate: 0 1px; }
 .score-meta { flex-wrap: wrap; justify-content: center; gap: .25rem .6rem; }
 #board-period { color: #eee9f4; font-size: .86rem; font-weight: 750; }
 .score-time {
-  display: inline-grid;
-  place-items: center;
-  min-height: 2.75rem;
-  padding: .2rem .65rem;
-  border-radius: .28rem;
-  background: #f5f1f8;
-  color: var(--arena);
-  font-weight: 850;
-  text-decoration: none;
+  color: #f5f1f8;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.score-time:hover { text-decoration: underline; text-underline-offset: .15em; }
 .score-possession {
   color: #ffc0ac;
   display: inline-flex;
@@ -416,16 +410,13 @@ button:not(:disabled):active { translate: 0 1px; }
   color: var(--ink);
   padding: 1rem;
 }
-.results-dialog::backdrop { background: #21132acc; }
+.results-dialog::backdrop { background: #21132a99; }
 .results-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .8rem; }
 .results-heading h2 { line-height: 1.25; }
-.result-prediction { margin: .85rem 0 1rem; border-inline-start: .2rem solid var(--gold); padding-inline-start: .7rem; }
-#result-classification { font-size: 1.13rem; }
+.result-prediction { margin: .85rem 0 .7rem; }
 .result-prediction p { color: var(--muted); font-size: .9rem; }
-.result-prediction #result-probability { color: var(--ink); font-weight: 650; }
+.result-prediction #result-probability { color: var(--purple); font-size: 1.15rem; font-weight: 800; }
 
-#preview-outcome { margin: .4rem 0 .25rem; font-weight: 800; font-size: 1.2rem; }
-#preview-outcome[data-outcome="missed"] { color: #832d39; }
-#preview-outcome[data-outcome="made"] { color: #114e37; }
-#results-replay .shot-preview { padding: .6rem 0 0; }
-#results-replay .shot-preview svg { max-height: 12rem; }
+#preview-outcome { margin: .4rem 0 .25rem; font-weight: 650; }
+.results-dialog .shot-preview { padding: .6rem 0 0; }
+.results-dialog .shot-preview svg { max-height: 12rem; }

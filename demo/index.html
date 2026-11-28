@@ -23,7 +23,7 @@
     </header>
     <details class="broadcast">
       <summary data-text="broadcastOptional">Scoreboard (optional)</summary>
-      <p id="score-note" data-text="scoreNote">Scores and shot clock are optional and do not affect the estimate.</p>
+      <p id="score-note" data-text="scoreNote">Add points or shot-clock seconds for context. Neither changes the estimate.</p>
       <div class="score-strip">
         <label class="score-team score-lakers">
           <span aria-hidden="true">LAL</span>
@@ -37,10 +37,10 @@
         </label>
         <div class="score-meta">
           <span id="board-period">—</span>
-          <a class="score-time" href="#minutes" id="board-time-link">
-            <span class="sr-only" data-text="editGameClock">Edit game clock</span>
+          <span class="score-time">
+            <span class="sr-only" data-text="gameClock">Game clock</span>
             <span id="board-time">—:—</span>
-          </a>
+          </span>
           <label class="score-possession">
             <span data-text="shotClock">Shot clock</span>
             <input id="possession-seconds" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="—" aria-describedby="score-note score-feedback">
@@ -91,24 +91,6 @@
           <p class="court-caption" id="court-caption" role="status">Shot location</p>
           <p id="court-help" class="court-help"></p>
         </div>
-        <section class="shot-preview" id="shot-preview" aria-labelledby="preview-title" hidden>
-          <div class="preview-heading">
-            <h2 id="preview-title" data-text="shotPreview">Shot animation</h2>
-          </div>
-          <svg viewBox="0 0 292 164" role="img" aria-labelledby="preview-title" aria-describedby="preview-description preview-note">
-            <path class="preview-floor" d="M20 150H274"/>
-            <path class="preview-hoop" d="M261 29v44m-29-13h29m-25 2 4 17h12l6-17"/>
-            <g id="preview-player">
-              <circle cx="-1" cy="-11" r="7"/>
-              <path id="preview-pose"/>
-            </g>
-            <path id="preview-trail"/>
-            <circle id="preview-ball" r="5"/>
-          </svg>
-          <p id="preview-outcome" role="status" hidden></p>
-          <p id="preview-description"></p>
-          <p id="preview-note" data-text="previewNote">Illustration only. The dataset does not record the ball’s path.</p>
-        </section>
       </section>
       <form>
         <noscript>This demo needs JavaScript to run the model in your browser.</noscript>
@@ -164,7 +146,8 @@
               </div>
             </div>
           </fieldset>
-          <button id="calculate-shot" type="submit" data-text="estimate">Estimate &amp; find shots</button>
+          <p id="estimate-help" data-text="estimateHelp">Use the selected shot as is or adjust the clock before calculating.</p>
+          <button id="calculate-shot" type="submit" aria-describedby="estimate-help" data-text="estimate">Calculate shot probability</button>
         </fieldset>
         <p id="error" role="alert"></p>
       </form>
@@ -173,15 +156,31 @@
       <div class="results-heading">
         <h2 id="results-title" data-text="shotResults">Shot results</h2>
         <form method="dialog">
-          <button type="submit" class="quiet-button" data-text="closeResults" autofocus>Close results</button>
+          <button type="submit" class="quiet-button" data-text="closeResults" autofocus>Back to adjust shot</button>
         </form>
       </div>
-      <div id="results-replay"></div>
       <div class="result-prediction">
-        <strong id="result-classification"></strong>
         <p id="result-probability"></p>
-        <p data-text="resultDisclaimer">The animation follows the model, not the actual shot.</p>
+        <p data-text="resultDisclaimer">The replay uses the model’s 50% cutoff. It does not show the actual shot.</p>
       </div>
+      <section class="shot-preview" id="shot-preview" aria-labelledby="preview-title">
+        <div class="preview-heading">
+          <h2 id="preview-title" data-text="shotPreview">Shot animation</h2>
+        </div>
+        <svg viewBox="0 0 292 164" role="img" aria-labelledby="preview-title" aria-describedby="preview-description preview-note">
+          <path class="preview-floor" d="M20 150H274"/>
+          <path class="preview-hoop" d="M261 29v44m-29-13h29m-25 2 4 17h12l6-17"/>
+          <g id="preview-player">
+            <circle cx="-1" cy="-11" r="7"/>
+            <path id="preview-pose"/>
+          </g>
+          <path id="preview-trail"/>
+          <circle id="preview-ball" r="5"/>
+        </svg>
+        <p id="preview-outcome" role="status" hidden></p>
+        <p id="preview-description"></p>
+        <p id="preview-note" data-text="previewNote">Illustration only. The dataset does not record the ball’s path.</p>
+      </section>
       <section class="archive" aria-labelledby="archive-title">
         <h2 id="archive-title" data-text="archive">Kobe’s shot records</h2>
         <p id="history-status" role="status">Loading shot records…</p>

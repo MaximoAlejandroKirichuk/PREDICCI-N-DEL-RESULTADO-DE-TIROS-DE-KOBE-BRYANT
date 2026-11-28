@@ -35,11 +35,7 @@ const scoreFeedback = select('#score-feedback');
 const acceptedScores = new Map();
 let scoreMessage = '';
 let animation = null;
-const courtMap = select('#court-map');
-const previewStage = select('#shot-preview');
-const previewHome = previewStage.parentElement;
 const previewOutcome = select('#preview-outcome');
-const resultsReplay = select('#results-replay');
 const results = select('#shot-results');
 const calculate = select('#calculate-shot');
 let language = 'en';
@@ -106,10 +102,7 @@ function cancelShot() {
     cancelAnimationFrame(animation);
     animation = null;
   }
-  courtMap.hidden = false;
-  previewStage.hidden = true;
   previewOutcome.hidden = true;
-  if (previewStage.parentElement !== previewHome) previewHome.append(previewStage);
 }
 
 function renderShotPreview(shot, made) {
@@ -277,17 +270,12 @@ async function init() {
   let aim = { x: selected.loc_x, y: selected.loc_y };
   function showEnding(made) {
     previewOutcome.textContent = made ? t().previewMade : t().previewMissed;
-    previewOutcome.dataset.outcome = made ? 'made' : 'missed';
     previewOutcome.hidden = false;
   }
 
-  function finishShot(shot, probability, made) {
+  function showResults(shot, probability) {
     const formatted = formatProbability(probability);
-    courtMap.hidden = false;
-    resultsReplay.append(previewStage);
-    previewStage.hidden = false;
     output.value = formatted;
-    select('#result-classification').textContent = made ? t().predictionMade : t().predictionMissed;
     select('#result-probability').textContent = t().modelChance(formatted);
     try {
       showHistory(archive, shot);
@@ -295,7 +283,8 @@ async function init() {
       status.textContent = t().searchError;
       clearHistory();
     }
-    if (!results.open) results.showModal();
+    results.showModal();
+    results.scrollTop = 0;
   }
 
   function runShot() {
@@ -316,19 +305,14 @@ async function init() {
       return;
     }
     error.textContent = '';
-    clearHistory();
     const made = modelMakesShot(probability);
     const diagram = renderShotPreview(shot, made);
+    showResults(shot, probability);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPreviewFrame(shotFrame(diagram, diagram.duration).player, diagram.end);
       showEnding(made);
-      finishShot(shot, probability, made);
       return;
     }
-    courtMap.hidden = true;
-    previewStage.hidden = false;
-    output.value = t().shooting;
-    previewStage.scrollIntoView({ block: 'nearest' });
     const length = previewTrail.getTotalLength();
     let started;
     const tick = (timestamp) => {
@@ -337,12 +321,11 @@ async function init() {
       const { player, heldBall, flight } = shotFrame(diagram, Math.min(time, diagram.duration));
       const ball = flight === null ? heldBall : previewTrail.getPointAtLength(flight * length);
       setPreviewFrame(player, ball);
-      if (time >= diagram.duration && previewOutcome.hidden) showEnding(made);
-      if (time < diagram.duration + 900) {
+      if (time < diagram.duration) {
         animation = requestAnimationFrame(tick);
       } else {
         animation = null;
-        finishShot(shot, probability, made);
+        showEnding(made);
       }
     };
     animation = requestAnimationFrame(tick);
@@ -350,7 +333,7 @@ async function init() {
 
   results.addEventListener('close', () => {
     cancelShot();
-    calculate.focus();
+    calculate.focus({ preventScroll: true });
   });
 
   function applyLocation(shot) {
