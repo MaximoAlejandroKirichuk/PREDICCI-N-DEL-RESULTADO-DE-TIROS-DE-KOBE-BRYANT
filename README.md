@@ -198,3 +198,14 @@ orientativo del tiro. La pelota entra en la simulación si el modelo estima
 un 50 % de probabilidad de acierto o más, el mismo corte del notebook. El
 resultado simulado no reconstruye el lanzamiento real. Si preferís movimiento
 reducido, se muestra el resultado sin animación.
+
+### Preparar el ZIP para Netlify
+
+Desde la raíz del repositorio, ejecutá `python3 demo/package_site.py` y
+arrastrá `kobe-shot-lab-netlify.zip` a [Netlify Drop](https://app.netlify.com/drop).
+El ZIP incluye `index.html` en la raíz y no requiere un comando de build.
+
+La versión empaquetada incluye la predicción sobre los tiros de partida,
+la animación y el resumen con gráficos en ambos idiomas. No incluye el PDF,
+el CSV ni el índice histórico: por lo tanto, no ofrece búsqueda de tiros
+parecidos ni reubicación del marcador.

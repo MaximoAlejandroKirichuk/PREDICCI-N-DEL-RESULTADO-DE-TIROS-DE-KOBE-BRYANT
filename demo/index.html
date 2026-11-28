@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type="software">
+<html lang="en" data-type="software" data-local-archive>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -203,66 +203,66 @@
         <dl id="fixed"></dl>
       </details>
     </dialog>
-    <details class="report-depth" id="report-depth" lang="es">
+    <details class="report-depth" id="report-depth">
       <summary>
-        <span class="report-title">Qué aprendió el modelo</span>
-        <span class="report-description">Resumen del trabajo práctico: entrenamiento, aciertos y errores.</span>
+        <span class="report-title" data-text="reportTitle">What the model learned</span>
+        <span class="report-description" data-text="reportDescription">Project summary: training, correct predictions, and errors.</span>
       </summary>
       <div class="report-body">
-        <p>La red combina <strong>141 entradas</strong> —ubicación, tipo de tiro y contexto del partido— en una capa de 64 neuronas. La escala se ajustó solo con los datos de entrenamiento. En la evaluación del trabajo práctico, se eligieron los pesos de la sexta época por su pérdida en validación.</p>
-        <p class="report-scope">Los gráficos muestran resultados de esa evaluación sobre 5.140 tiros de prueba. No son métricas de la versión que corre en el navegador.</p>
+        <p data-text="reportTraining">The network uses 141 inputs describing shot location, shot type, and game context, with one hidden layer of 64 units. Scaling was fitted only on the training data. The project evaluation used the weights from epoch six, which had the lowest validation loss.</p>
+        <p class="report-scope" data-text="reportScope">These charts summarize that evaluation on 5,140 test shots. They are not metrics for the model version running in the browser.</p>
 
         <figure class="report-chart" aria-labelledby="report-accuracy">
-          <figcaption id="report-accuracy">Cuánto mejora frente a decir siempre «no entró»</figcaption>
-            <label class="report-bar reference"><span>Referencia: siempre «no entró»</span><meter min="0" max="100" value="55.39">55,39 %</meter><strong>55,39 %</strong></label>
-            <label class="report-bar"><span>Red neuronal</span><meter min="0" max="100" value="67.61">67,61 %</meter><strong>67,61 %</strong></label>
-          <p>La red clasificó bien un <strong>67,61 %</strong> de los tiros: 12,22 puntos porcentuales por encima de la referencia.</p>
+          <figcaption id="report-accuracy" data-text="reportAccuracy">Accuracy vs. always predicting a miss</figcaption>
+            <label class="report-bar reference"><span data-text="reportBaseline">Baseline: always predict a miss</span><meter min="0" max="100" value="55.39" data-report-percent="55.39">55.39%</meter><strong data-report-percent="55.39">55.39%</strong></label>
+            <label class="report-bar"><span data-text="reportNetwork">Neural network</span><meter min="0" max="100" value="67.61" data-report-percent="67.61">67.61%</meter><strong data-report-percent="67.61">67.61%</strong></label>
+          <p data-text="reportAccuracySummary">The network classified 67.61% of shots correctly, 12.22 percentage points above the baseline.</p>
         </figure>
 
         <figure class="report-chart" aria-labelledby="report-errors">
-          <figcaption id="report-errors">Dónde se equivocó con el corte del 50 %</figcaption>
+          <figcaption id="report-errors" data-text="reportErrors">Prediction errors at the 50% cutoff</figcaption>
           <div class="report-matrix-wrap">
             <table class="report-matrix">
-              <thead><tr><th scope="col">Resultado real</th><th scope="col">Predijo que no entraba</th><th scope="col">Predijo que entraba</th></tr></thead>
+              <thead><tr><th scope="col" data-text="reportActualOutcome">Actual outcome</th><th scope="col" data-text="reportExpectedMiss">Predicted miss</th><th scope="col" data-text="reportExpectedMake">Predicted make</th></tr></thead>
               <tbody>
-                <tr><th scope="row">No entró</th><td>2.433</td><td class="report-error">414</td></tr>
-                <tr><th scope="row">Entró</th><td class="report-error">1.251</td><td>1.042</td></tr>
+                <tr><th scope="row" data-text="reportMiss">Missed</th><td data-report-number="2433">2,433</td><td class="report-error" data-report-number="414">414</td></tr>
+                <tr><th scope="row" data-text="reportMake">Made</th><td class="report-error" data-report-number="1251">1,251</td><td data-report-number="1042">1,042</td></tr>
               </tbody>
             </table>
           </div>
-          <p>Detectó el <strong>45,44 %</strong> de los tiros que entraron. Entre sus errores más confiados hubo volcadas bajo el aro: el modelo les dio más de 90 % de probabilidad, pero no entraron. Los datos no cuentan si hubo presión defensiva ni por qué fallaron.</p>
+          <p data-text="reportErrorSummary">The model correctly predicted 45.44% of made shots. Some of its most confident errors were dunks: it gave them more than a 90% chance, but they missed. The data does not record defensive pressure or why the shots missed.</p>
         </figure>
 
         <figure class="report-chart" aria-labelledby="report-zones">
-          <figcaption id="report-zones">Acierto real y estimado según la zona</figcaption>
+          <figcaption id="report-zones" data-text="reportZones">Observed and estimated make rates by zone</figcaption>
           <div class="report-zones">
             <div class="report-zone">
-              <h4>Abajo del aro <small>1.211 tiros</small></h4>
-            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="61.85">61,85 %</meter><strong>61,85 %</strong></label>
-            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="62.04">62,04 %</meter><strong>62,04 %</strong></label>
+              <h4><span data-text="reportRestricted">Restricted area</span> <small data-report-count="1211">1,211 shots</small></h4>
+            <label class="report-bar reference"><span data-text="reportActual">Observed</span><meter min="0" max="100" value="61.85" data-report-percent="61.85">61.85%</meter><strong data-report-percent="61.85">61.85%</strong></label>
+            <label class="report-bar"><span data-text="reportEstimate">Estimated</span><meter min="0" max="100" value="62.04" data-report-percent="62.04">62.04%</meter><strong data-report-percent="62.04">62.04%</strong></label>
             </div>
             <div class="report-zone">
-              <h4>Media distancia <small>2.086 tiros</small></h4>
-            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="40.08">40,08 %</meter><strong>40,08 %</strong></label>
-            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="39.98">39,98 %</meter><strong>39,98 %</strong></label>
+              <h4><span data-text="reportMidrange">Mid-range</span> <small data-report-count="2086">2,086 shots</small></h4>
+            <label class="report-bar reference"><span data-text="reportActual">Observed</span><meter min="0" max="100" value="40.08" data-report-percent="40.08">40.08%</meter><strong data-report-percent="40.08">40.08%</strong></label>
+            <label class="report-bar"><span data-text="reportEstimate">Estimated</span><meter min="0" max="100" value="39.98" data-report-percent="39.98">39.98%</meter><strong data-report-percent="39.98">39.98%</strong></label>
             </div>
             <div class="report-zone">
-              <h4>En la pintura, fuera del semicírculo <small>736 tiros</small></h4>
-            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="46.60">46,60 %</meter><strong>46,60 %</strong></label>
-            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="45.08">45,08 %</meter><strong>45,08 %</strong></label>
+              <h4><span data-text="reportPaint">In the paint, outside the restricted area</span> <small data-report-count="736">736 shots</small></h4>
+            <label class="report-bar reference"><span data-text="reportActual">Observed</span><meter min="0" max="100" value="46.60" data-report-percent="46.60">46.60%</meter><strong data-report-percent="46.60">46.60%</strong></label>
+            <label class="report-bar"><span data-text="reportEstimate">Estimated</span><meter min="0" max="100" value="45.08" data-report-percent="45.08">45.08%</meter><strong data-report-percent="45.08">45.08%</strong></label>
             </div>
             <div class="report-zone">
-              <h4>De tres, fuera de las esquinas <small>969 tiros</small></h4>
-            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="32.82">32,82 %</meter><strong>32,82 %</strong></label>
-            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="34.42">34,42 %</meter><strong>34,42 %</strong></label>
+              <h4><span data-text="reportAboveBreak">Above-the-break three</span> <small data-report-count="969">969 shots</small></h4>
+            <label class="report-bar reference"><span data-text="reportActual">Observed</span><meter min="0" max="100" value="32.82" data-report-percent="32.82">32.82%</meter><strong data-report-percent="32.82">32.82%</strong></label>
+            <label class="report-bar"><span data-text="reportEstimate">Estimated</span><meter min="0" max="100" value="34.42" data-report-percent="34.42">34.42%</meter><strong data-report-percent="34.42">34.42%</strong></label>
             </div>
             <div class="report-zone">
-              <h4>Triple de la esquina izquierda <small>49 tiros</small></h4>
-            <label class="report-bar reference"><span>Real</span><meter min="0" max="100" value="46.94">46,94 %</meter><strong>46,94 %</strong></label>
-            <label class="report-bar"><span>Estimado</span><meter min="0" max="100" value="32.10">32,10 %</meter><strong>32,10 %</strong></label>
+              <h4><span data-text="reportLeftCorner">Left-corner three</span> <small data-report-count="49">49 shots</small></h4>
+            <label class="report-bar reference"><span data-text="reportActual">Observed</span><meter min="0" max="100" value="46.94" data-report-percent="46.94">46.94%</meter><strong data-report-percent="46.94">46.94%</strong></label>
+            <label class="report-bar"><span data-text="reportEstimate">Estimated</span><meter min="0" max="100" value="32.10" data-report-percent="32.10">32.10%</meter><strong data-report-percent="32.10">32.10%</strong></label>
             </div>
           </div>
-          <p>Los promedios coinciden de cerca en las zonas con más tiros. La esquina izquierda solo tiene 49: su diferencia no alcanza para concluir que el modelo se equivoca siempre ahí.</p>
+          <p data-text="reportZoneSummary">The rates are close in the zones with the most shots. There were only 49 left-corner threes, so that gap alone does not establish a systematic bias.</p>
         </figure>
       </div>
     </details>

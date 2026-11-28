@@ -64,6 +64,16 @@ function translate() {
   document.querySelectorAll('[data-text]').forEach((element) => {
     element.textContent = t()[element.dataset.text];
   });
+  const wholeNumber = new Intl.NumberFormat(t().locale);
+  document.querySelectorAll('[data-report-number]').forEach((element) => {
+    element.textContent = wholeNumber.format(Number(element.dataset.reportNumber));
+  });
+  document.querySelectorAll('[data-report-count]').forEach((element) => {
+    element.textContent = t().reportCount(wholeNumber.format(Number(element.dataset.reportCount)));
+  });
+  document.querySelectorAll('[data-report-percent]').forEach((element) => {
+    element.textContent = formatProbability(Number(element.dataset.reportPercent) / 100);
+  });
   periods.forEach((input, index) => {
     input.setAttribute('aria-label', t().periods[index]);
     input.nextElementSibling.textContent = t().round(index + 1);
@@ -257,8 +267,9 @@ for (const choice of languageChoices) {
 }
 
 async function init() {
+  const localArchive = document.documentElement.hasAttribute('data-local-archive');
   const [model, archive] = await Promise.all([
-    loadJson('model.json'), loadJson('history.json').catch(() => null),
+    loadJson('model.json'), localArchive ? loadJson('history.json').catch(() => null) : null,
   ]);
   let selected = model.presets[0].shot;
   let original = selected;

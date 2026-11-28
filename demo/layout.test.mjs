@@ -34,3 +34,13 @@ test('shows public aggregate charts without exposing the group PDF', () => {
   assert.match(html, /value="67\.61"/);
   assert.match(html, /value="55\.39"/);
 });
+
+test('localizes the report and its chart labels when the site language changes', () => {
+  const report = html.slice(html.indexOf('id="report-depth"'));
+  assert.doesNotMatch(report, /id="report-depth"[^>]+lang="es"/);
+  for (const key of ['reportTitle', 'reportScope', 'reportAccuracy', 'reportErrors', 'reportZones', 'reportActual']) {
+    assert.ok(report.includes(`data-text="${key}"`), key);
+  }
+  assert.match(report, /data-report-number="2433"/);
+  assert.match(report, /data-report-count="1211"/);
+});
