@@ -4,6 +4,7 @@
 !.gitignore
 !README.md
 !kobe_red_neuronal.ipynb
+!netlify.toml
 
 # Local demo source and saved inference snapshot.
 !demo/
@@ -15,6 +16,7 @@
 !demo/parity.json
 !demo/export_history.py
 !demo/package_site.py
+!demo/test_package_site.py
 
 # Keep the bulk dataset index and the group report local.
 demo/history.json
